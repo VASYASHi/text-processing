@@ -66,8 +66,9 @@ export function restoreSpaces(text: string, positions: number[]): string {
     if (posIndex < positions.length && i === positions[posIndex]) {
       result += ' ';
       posIndex++;
+      
     }
-    if (i - posIndex < text.length) {
+    else if (i - posIndex < text.length) {
       result += text[i - posIndex];
     }
   }
@@ -162,7 +163,7 @@ export function analyzeSentences(text: string): SentencesResult {
 
   for (const part of parts) {
     const trimmed = part.trim();
-    if (trimmed.length > 0) {
+    if (trimmed.length > 0 && /[a-zA-Zа-яА-ЯёЁ]/.test(trimmed)) {
       sentences.push({ text: trimmed, length: trimmed.length });
     }
   }

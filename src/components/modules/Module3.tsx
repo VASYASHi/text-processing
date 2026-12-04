@@ -9,6 +9,7 @@ const Module3: React.FC = () => {
   const { inputText, fileName, setInputText, setFileName } = useFileContext();
   const [outputText, setOutputText] = useState('');
   const [mode, setMode] = useState<'remove' | 'restore'>('remove');
+  const [positions, setPositions] = useState<number[]>([]);
   const [positionsFile, setPositionsFile] = useState<File | null>(null);
   const [positionsFileName, setPositionsFileName] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -22,8 +23,9 @@ const Module3: React.FC = () => {
     setError('');
 
     if (mode === 'remove') {
-      const { result } = removeSpaces(inputText);
+      const { result, positions: pos } = removeSpaces(inputText);
       setOutputText(result);
+      setPositions(pos);
     } else {
       if (!positionsFile) {
         setError('Выберите файл позиций');
@@ -68,6 +70,13 @@ const Module3: React.FC = () => {
     if (outputText) downloadTextFile(outputText, 'result_module3.txt');
   };
 
+  const handleDownloadPositions = () => {
+    if (positions.length > 0) {
+      const content = positions.join('\n');
+      downloadTextFile(content, 'positions_module3.txt');
+    }
+  };
+
   return (
     <div>
       <div className="module-header">
@@ -106,11 +115,31 @@ const Module3: React.FC = () => {
         {inputText && <TextDisplay title="Исходный файл" content={inputText} />}
 
         {outputText && (
-          <TextDisplay
-            title={mode === 'remove' ? 'Текст без пробелов' : 'Восстановленный текст'}
-            content={outputText}
-            onDownload={handleDownload}
-          />
+          <div className="result-box">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3>{mode === 'remove' ? 'Текст без пробелов' : 'Восстановленный текст'}</h3>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {mode === 'remove' && (
+                  <button
+                    className="btn"
+                    onClick={handleDownloadPositions}
+                    title="Файл позиций необходим для восстановления пробелов в обработанном функцией удаления тексте."
+                  >
+                    Скачать позиции
+                  </button>
+                )}
+                <button className="btn" onClick={handleDownload}>
+                  Скачать результат
+                </button>
+              </div>
+            </div>
+            <textarea
+              className="text-area"
+              value={outputText}
+              readOnly
+              style={{ minHeight: '150px' }}
+            />
+          </div>
         )}
       </div>
     </div>
